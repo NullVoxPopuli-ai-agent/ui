@@ -1,5 +1,13 @@
 # @ui-sdk/core
 
+## 0.1.0-beta.24
+
+### Patch Changes
+
+- add5b6a: Keep a looping carousel on its slide when it resizes, and stop a resize with reduced motion from overflowing the stack.
+- 26ef55a: Refuse a carousel page that isn't a whole number, like 2.5, in `setPage` and an agent's `setPage`, rather than taking it as the page.
+- d6535c8: Keep a Token Input's caret where the edit left it when an owner cancels the change and writes the same value back.
+
 ## 0.1.0-beta.23
 
 ### Patch Changes
