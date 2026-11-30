@@ -82,6 +82,23 @@ test.each([
   expect((instance.get() as Record<string, unknown>)[key]).toEqual([])
 })
 
+test.each([
+  ["tree", "readme"],
+  ["waterfall", "page"],
+] as const)(
+  "%s setExpanded refuses an item with no children, as expand does",
+  async (kind, leaf) => {
+    const instance = kind === "tree" ? mountTree() : mountWaterfall()
+    expect((await run("expand", leaf)).ok).toBe(false)
+    const outcome = await run("setExpanded", ["src", leaf])
+    expect(outcome.ok).toBe(false)
+    expect(outcome.error?.message).toMatch(
+      new RegExp(`takes items with children, and "${leaf}" has none\\.$`)
+    )
+    expect(instance.get().expanded).toEqual([])
+  }
+)
+
 test("a set keeps a name it already holds that no item has now", async () => {
   const instance = tree({
     id: "files",
