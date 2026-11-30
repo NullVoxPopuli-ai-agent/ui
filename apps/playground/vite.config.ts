@@ -1,3 +1,6 @@
+import { buildMacros } from "@embroider/macros/babel"
+import { ember, extensions } from "@embroider/vite"
+import { babel } from "@rollup/plugin-babel"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
 import react from "@vitejs/plugin-react"
 import vue from "@vitejs/plugin-vue"
@@ -16,6 +19,10 @@ const solidFiles = [
   "**/examples/components/*/solid/**",
 ]
 
+// Babel compiles only Ember's files: its templates and decorators.
+const emberFiles = ["**/*.gts", "**/packages/ember/src/**"]
+const macros = buildMacros()
+
 export default defineConfig({
   plugins: [
     react({ exclude: solidFiles }),
@@ -26,6 +33,25 @@ export default defineConfig({
     tailwind(),
     ssrFixtures(),
     compiledAngular(),
+    ember(),
+    babel({
+      babelHelpers: "inline",
+      extensions,
+      include: emberFiles,
+      babelrc: false,
+      configFile: false,
+      plugins: [
+        [
+          "@babel/plugin-transform-typescript",
+          { allExtensions: true, onlyRemoveTypeImports: true },
+        ],
+        [
+          "babel-plugin-ember-template-compilation",
+          { transforms: macros.templateMacros },
+        ],
+        ...macros.babelMacros,
+      ],
+    }),
   ],
   // The linker runs on Angular's packages as files, not as a bundled dependency.
   optimizeDeps: {

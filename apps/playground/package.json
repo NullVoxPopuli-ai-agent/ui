@@ -6,7 +6,7 @@
     "dev": "ngc -p tsconfig.angular.json && vite --port ${PLAYGROUND_PORT:-5300} --strictPort",
     "build": "ngc -p tsconfig.angular.json && NODE_ENV=development vite build && NODE_ENV=development vite build --ssr src/ssr.ts --outDir dist-ssr && NODE_ENV=development vite build --ssr src/ssr/vue.ts --outDir dist-ssr --emptyOutDir false && NODE_ENV=development vite build --ssr src/ssr/solid.ts --outDir dist-ssr --emptyOutDir false && NODE_ENV=development vite build --ssr src/ssr/angular.ts --outDir dist-ssr --emptyOutDir false",
     "preview": "vite preview --port ${PLAYGROUND_PORT:-5300} --strictPort",
-    "typecheck": "vue-tsc --noEmit && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings && node ../../scripts/tsgo.mjs --noEmit -p tsconfig.solid.json && ngc -p tsconfig.angular.json --noEmit"
+    "typecheck": "vue-tsc --noEmit && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings && node ../../scripts/tsgo.mjs --noEmit -p tsconfig.solid.json && ngc -p tsconfig.angular.json --noEmit && ember-tsc --noEmit -p tsconfig.ember.json"
   },
   "dependencies": {
     "@angular/common": "^21.2.26",
@@ -28,7 +28,10 @@
     "vue": "catalog:",
     "@ui-sdk/solid": "workspace:*",
     "solid-js": "catalog:",
-    "@solidjs/web": "catalog:"
+    "@solidjs/web": "catalog:",
+    "@glimmer/component": "2.2.1",
+    "@ui-sdk/ember": "workspace:*",
+    "ember-source": "7.4.1"
   },
   "devDependencies": {
     "@angular/compiler": "^21.2.26",
@@ -44,6 +47,15 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vue-tsc": "catalog:",
-    "@solidjs/vite-plugin": "catalog:"
+    "@solidjs/vite-plugin": "catalog:",
+    "@babel/core": "^7.29.7",
+    "@babel/plugin-transform-typescript": "^7.29.9",
+    "@embroider/core": "4.6.10",
+    "@embroider/macros": "1.21.4",
+    "@embroider/vite": "1.8.2",
+    "@glint/ember-tsc": "1.14.4",
+    "@glint/template": "1.11.1",
+    "@rollup/plugin-babel": "^7.2.0",
+    "babel-plugin-ember-template-compilation": "^4.0.2"
   }
 }

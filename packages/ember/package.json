@@ -1,0 +1,38 @@
+{
+  "name": "@ui-sdk/ember",
+  "version": "0.1.0-beta.23",
+  "private": true,
+  "description": "UI SDK for Ember.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://ui-sdk.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vercel-labs/ui.git",
+    "directory": "packages/ember"
+  },
+  "bugs": "https://github.com/vercel-labs/ui/issues",
+  "exports": {
+    "./collapsible": "./src/collapsible.gts",
+    "./popover": "./src/popover.gts",
+    "./primitive": "./src/primitive.ts",
+    "./tabs": "./src/tabs.gts"
+  },
+  "scripts": {
+    "typecheck": "ember-tsc --noEmit"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@glimmer/component": ">=2.0.0",
+    "ember-source": ">=6.8.0"
+  },
+  "devDependencies": {
+    "@glimmer/component": "2.2.1",
+    "@glint/ember-tsc": "1.14.4",
+    "@glint/template": "1.11.1",
+    "ember-source": "7.4.1",
+    "typescript": "catalog:"
+  }
+}
