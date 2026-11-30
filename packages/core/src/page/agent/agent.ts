@@ -2556,6 +2556,19 @@ function createAgent(
           )
         }
       }
+      // One number, like a single slider's, takes no object, flag or list.
+      if (
+        action === "setValue" &&
+        numeric &&
+        !Array.isArray(state.value) &&
+        args[0] !== null &&
+        typeof args[0] !== "string" &&
+        !(typeof args[0] === "number" && Number.isFinite(args[0]))
+      ) {
+        throw new Error(
+          `setValue on ${entry.label ?? entry.component} (${entry.ref}) takes a number.`
+        )
+      }
       // The api would clamp a number past its range and report a change the step didn't ask for.
       if (action === "setValue") {
         const { min, max } = state

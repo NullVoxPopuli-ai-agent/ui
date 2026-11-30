@@ -45,6 +45,7 @@ const argsToTry = ({
   [true],
   [[]],
   ["Ada"],
+  [1],
   ...buttons.map((text) => [text]),
   ...items.map((item) => [item.value]),
 ]

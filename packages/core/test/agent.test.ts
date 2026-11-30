@@ -2096,6 +2096,27 @@ describe("agent", () => {
     expect(instance.get().value).toBe("4821")
   })
 
+  test.each([[{}], [true], [[]], [Number.NaN]])(
+    "a single slider refuses %j and changes nothing",
+    async (value) => {
+      const agent = createAgent()
+      const onValueChange = vi.fn()
+      const instance = slider({ id: "volume", defaultValue: 50, onValueChange })
+      const root = document.body.appendChild(document.createElement("div"))
+      root.setAttribute("aria-label", "Volume")
+      cleanups.push(bind(instance.part("root"), root), () => instance.destroy())
+      const outcome = await agent.act({
+        steps: [{ ref: "Volume", action: "setValue", args: [value] }],
+      })
+      expect(outcome.ok).toBe(false)
+      expect(outcome.error?.message).toMatch(
+        /^setValue on Volume \(c\d+\) takes a number\.$/
+      )
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(instance.get().value).toBe(50)
+    }
+  )
+
   test("a number field with only a max says so", async () => {
     const agent = createAgent()
     const instance = numberInput({ id: "seats", defaultValue: 10, max: 10 })
