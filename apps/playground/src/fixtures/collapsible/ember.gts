@@ -42,10 +42,9 @@ const Fixture = <template>
       @controller={{controller}}
       @onOpenChange={{onOpenChange}}
       @onOpenChangeComplete={{onOpenChangeComplete}}
-      as |c|
     >
-      <c.Trigger class="collapsible-trigger">{{fixture.trigger}}</c.Trigger>
-      <c.Panel
+      <Collapsible.Trigger class="collapsible-trigger">{{fixture.trigger}}</Collapsible.Trigger>
+      <Collapsible.Panel
         class="collapsible-panel"
         @keepMounted={{keepMounted}}
         @hiddenUntilFound={{hiddenUntilFound}}
@@ -56,7 +55,7 @@ const Fixture = <template>
           type="button"
           {{on "click" closePanel}}
         >{{fixture.close}}</button>
-      </c.Panel>
+      </Collapsible.Panel>
     </Collapsible>
     <button type="button">After</button>
     <output role="status" aria-label="Last action">{{last.action}}</output>

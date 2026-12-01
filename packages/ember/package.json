@@ -22,7 +22,9 @@
     "typecheck": "ember-tsc --noEmit"
   },
   "dependencies": {
-    "@ui-sdk/core": "workspace:*"
+    "@ui-sdk/core": "workspace:*",
+    "ember-modifier": "4.2.2",
+    "ember-primitives": "0.65.0"
   },
   "peerDependencies": {
     "@glimmer/component": ">=2.0.0",

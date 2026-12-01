@@ -1,5 +1,4 @@
 import Component from "@glimmer/component"
-import type { WithBoundArgs } from "@glint/template"
 import {
   collapsible,
   type CollapsibleOptions,
@@ -7,29 +6,52 @@ import {
   type CollapsiblePrimitive,
   type CollapsibleState,
 } from "@ui-sdk/core/collapsible"
+import { Consume, Provide } from "ember-primitives/dom-context"
 import {
   argsOf,
+  contextKey,
   part,
   usePart,
+  usePartOf,
   usePrimitive,
   type PrimitiveHandle,
+  type RenderArgs,
 } from "./use-primitive.ts"
 
-type Handle = PrimitiveHandle<CollapsiblePrimitive>
+const CollapsibleContext = contextKey<PrimitiveHandle<CollapsiblePrimitive>>(
+  "CollapsibleContext"
+)
 
 /**
  * The button that opens and closes the panel. It says whether the panel is open with `aria-expanded`.
  * @experimental
  */
 class CollapsibleTrigger extends Component<{
-  Element: HTMLButtonElement
-  Args: { handle: Handle }
+  Element: HTMLElement
+  Args: RenderArgs
   Blocks: { default: [] }
 }> {
-  trigger = usePart(this, this.args.handle, "trigger")
+  trigger = usePartOf<CollapsiblePrimitive, "trigger">(this, "trigger")
+
+  get tag() {
+    return this.args.render ?? "button"
+  }
+
+  get type() {
+    return this.tag === "button" ? "button" : undefined
+  }
 
   <template>
-    <button type="button" {{part this.trigger}} ...attributes>{{yield}}</button>
+    <Consume @key={{CollapsibleContext}} as |context|>
+      {{#let
+        (this.trigger.of context.data) (element this.tag)
+        as |trigger Tag|
+      }}
+        {{#if trigger.isPresent}}
+          <Tag type={{this.type}} {{part trigger}} ...attributes>{{yield}}</Tag>
+        {{/if}}
+      {{/let}}
+    </Consume>
   </template>
 }
 
@@ -39,52 +61,61 @@ class CollapsibleTrigger extends Component<{
  * @experimental
  */
 class CollapsiblePanel extends Component<{
-  Element: HTMLDivElement
-  Args: CollapsiblePanelProps & { handle: Handle }
+  Element: HTMLElement
+  Args: CollapsiblePanelProps & RenderArgs
   Blocks: { default: [] }
 }> {
-  panel = usePart(this, this.args.handle, "panel", () => ({
-    keepMounted: this.args.keepMounted,
-    hiddenUntilFound: this.args.hiddenUntilFound,
-  }))
+  panel = usePartOf<CollapsiblePrimitive, "panel">(this, "panel", () =>
+    argsOf(this.args, "render")
+  )
+
+  get tag() {
+    return this.args.render ?? "div"
+  }
 
   <template>
-    {{#if this.panel.isPresent}}
-      <div {{part this.panel}} ...attributes>{{yield}}</div>
-    {{/if}}
+    <Consume @key={{CollapsibleContext}} as |context|>
+      {{#let (this.panel.of context.data) (element this.tag) as |panel Tag|}}
+        {{#if panel.isPresent}}
+          <Tag {{part panel}} ...attributes>{{yield}}</Tag>
+        {{/if}}
+      {{/let}}
+    </Consume>
   </template>
 }
 
 /**
- * A panel of content that a button shows and hides. It yields its trigger and panel.
+ * A panel of content that a button shows and hides. Its parts are
+ * `Collapsible.Trigger` and `Collapsible.Panel`.
  * @experimental
  */
 class Collapsible extends Component<{
-  Element: HTMLDivElement
-  Args: CollapsibleOptions
-  Blocks: {
-    default: [
-      {
-        Trigger: WithBoundArgs<typeof CollapsibleTrigger, "handle">
-        Panel: WithBoundArgs<typeof CollapsiblePanel, "handle">
-        state: CollapsibleState
-      },
-    ]
-  }
+  Element: HTMLElement
+  Args: CollapsibleOptions & RenderArgs
+  Blocks: { default: [CollapsibleState] }
 }> {
-  handle = usePrimitive(this, collapsible, () => argsOf(this.args))
+  static Trigger = CollapsibleTrigger
+  static Panel = CollapsiblePanel
+
+  handle = usePrimitive(this, collapsible, () => argsOf(this.args, "render"))
   root = usePart(this, this.handle, "root")
 
+  get tag() {
+    return this.args.render ?? "div"
+  }
+
   <template>
-    <div {{part this.root}} ...attributes>
-      {{yield
-        (hash
-          Trigger=(component CollapsibleTrigger handle=this.handle)
-          Panel=(component CollapsiblePanel handle=this.handle)
-          state=this.root.state
-        )
-      }}
-    </div>
+    {{#let (element this.tag) as |Tag|}}
+      <Tag {{part this.root}} ...attributes>
+        <Provide
+          @data={{this.handle}}
+          @key={{CollapsibleContext}}
+          @element={{false}}
+        >
+          {{yield this.root.state}}
+        </Provide>
+      </Tag>
+    {{/let}}
   </template>
 }
 

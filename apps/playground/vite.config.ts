@@ -20,7 +20,12 @@ const solidFiles = [
 ]
 
 // Babel compiles only Ember's files: its templates and decorators.
-const emberFiles = ["**/*.gts", "**/packages/ember/src/**"]
+const emberFiles = [
+  "**/*.gts",
+  "**/packages/ember/src/**",
+  "**/node_modules/ember-primitives/**",
+  "**/node_modules/reactiveweb/**",
+]
 const macros = buildMacros()
 
 export default defineConfig({
@@ -53,8 +58,15 @@ export default defineConfig({
       ],
     }),
   ],
-  // The linker runs on Angular's packages as files, not as a bundled dependency.
+  // The linker runs on Angular's packages as files, not as a bundled
+  // dependency, and Babel runs on Ember addons' macros and templates.
   optimizeDeps: {
-    exclude: ["@angular/core", "@angular/common", "@angular/platform-browser"],
+    exclude: [
+      "@angular/core",
+      "@angular/common",
+      "@angular/platform-browser",
+      "ember-primitives",
+      "reactiveweb",
+    ],
   },
 })

@@ -1,5 +1,4 @@
 import Component from "@glimmer/component"
-import type { WithBoundArgs } from "@glint/template"
 import {
   tabs,
   type TabsIndicatorProps,
@@ -10,29 +9,43 @@ import {
   type TabsTabProps,
   type TabsTabState,
 } from "@ui-sdk/core/tabs"
+import { Consume, Provide } from "ember-primitives/dom-context"
 import {
   argsOf,
+  contextKey,
   part,
   usePart,
+  usePartOf,
   usePrimitive,
   type PrimitiveHandle,
+  type RenderArgs,
 } from "./use-primitive.ts"
 
-type Handle = PrimitiveHandle<TabsPrimitive>
+const TabsContext = contextKey<PrimitiveHandle<TabsPrimitive>>("TabsContext")
 
 /**
  * The row of tabs, a tablist with one tab stop and arrow keys between its tabs.
  * @experimental
  */
 class TabsList extends Component<{
-  Element: HTMLDivElement
-  Args: { handle: Handle }
+  Element: HTMLElement
+  Args: RenderArgs
   Blocks: { default: [] }
 }> {
-  list = usePart(this, this.args.handle, "list")
+  list = usePartOf<TabsPrimitive, "list">(this, "list")
+
+  get tag() {
+    return this.args.render ?? "div"
+  }
 
   <template>
-    <div {{part this.list}} ...attributes>{{yield}}</div>
+    <Consume @key={{TabsContext}} as |context|>
+      {{#let (this.list.of context.data) (element this.tag) as |list Tag|}}
+        {{#if list.isPresent}}
+          <Tag {{part list}} ...attributes>{{yield}}</Tag>
+        {{/if}}
+      {{/let}}
+    </Consume>
   </template>
 }
 
@@ -41,18 +54,32 @@ class TabsList extends Component<{
  * @experimental
  */
 class TabsTab extends Component<{
-  Element: HTMLButtonElement
-  Args: TabsTabProps & { handle: Handle }
+  Element: HTMLElement
+  Args: TabsTabProps & RenderArgs
   Blocks: { default: [TabsTabState] }
 }> {
-  tab = usePart(this, this.args.handle, "tab", () =>
-    argsOf(this.args, "handle")
+  tab = usePartOf<TabsPrimitive, "tab">(this, "tab", () =>
+    argsOf(this.args, "render")
   )
 
+  get tag() {
+    return this.args.render ?? "button"
+  }
+
+  get type() {
+    return this.tag === "button" ? "button" : undefined
+  }
+
   <template>
-    <button type="button" {{part this.tab}} ...attributes>{{yield
-        this.tab.state
-      }}</button>
+    <Consume @key={{TabsContext}} as |context|>
+      {{#let (this.tab.of context.data) (element this.tag) as |tab Tag|}}
+        {{#if tab.isPresent}}
+          <Tag type={{this.type}} {{part tab}} ...attributes>{{yield
+              tab.state
+            }}</Tag>
+        {{/if}}
+      {{/let}}
+    </Consume>
   </template>
 }
 
@@ -61,15 +88,28 @@ class TabsTab extends Component<{
  * @experimental
  */
 class TabsIndicator extends Component<{
-  Element: HTMLSpanElement
-  Args: TabsIndicatorProps & { handle: Handle }
+  Element: HTMLElement
+  Args: TabsIndicatorProps & RenderArgs
 }> {
-  indicator = usePart(this, this.args.handle, "indicator", () =>
-    argsOf(this.args, "handle")
+  indicator = usePartOf<TabsPrimitive, "indicator">(this, "indicator", () =>
+    argsOf(this.args, "render")
   )
 
+  get tag() {
+    return this.args.render ?? "span"
+  }
+
   <template>
-    <span {{part this.indicator}} ...attributes></span>
+    <Consume @key={{TabsContext}} as |context|>
+      {{#let
+        (this.indicator.of context.data) (element this.tag)
+        as |indicator Tag|
+      }}
+        {{#if indicator.isPresent}}
+          <Tag {{part indicator}} ...attributes></Tag>
+        {{/if}}
+      {{/let}}
+    </Consume>
   </template>
 }
 
@@ -79,56 +119,59 @@ class TabsIndicator extends Component<{
  * @experimental
  */
 class TabsPanel extends Component<{
-  Element: HTMLDivElement
-  Args: TabsPanelProps & { handle: Handle }
+  Element: HTMLElement
+  Args: TabsPanelProps & RenderArgs
   Blocks: { default: [] }
 }> {
-  panel = usePart(this, this.args.handle, "panel", () =>
-    argsOf(this.args, "handle")
+  panel = usePartOf<TabsPrimitive, "panel">(this, "panel", () =>
+    argsOf(this.args, "render")
   )
 
+  get tag() {
+    return this.args.render ?? "div"
+  }
+
   <template>
-    {{#if this.panel.isPresent}}
-      <div {{part this.panel}} ...attributes>{{yield}}</div>
-    {{/if}}
+    <Consume @key={{TabsContext}} as |context|>
+      {{#let (this.panel.of context.data) (element this.tag) as |panel Tag|}}
+        {{#if panel.isPresent}}
+          <Tag {{part panel}} ...attributes>{{yield}}</Tag>
+        {{/if}}
+      {{/let}}
+    </Consume>
   </template>
 }
 
 /**
- * Layered sections of content, one shown at a time. It yields its list, tabs,
- * indicator and panels.
+ * Layered sections of content, one shown at a time. Its parts are
+ * `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator` and `Tabs.Panel`.
  * @experimental
  */
 class Tabs extends Component<{
-  Element: HTMLDivElement
-  Args: TabsOptions
-  Blocks: {
-    default: [
-      {
-        List: WithBoundArgs<typeof TabsList, "handle">
-        Tab: WithBoundArgs<typeof TabsTab, "handle">
-        Indicator: WithBoundArgs<typeof TabsIndicator, "handle">
-        Panel: WithBoundArgs<typeof TabsPanel, "handle">
-        state: TabsState
-      },
-    ]
-  }
+  Element: HTMLElement
+  Args: TabsOptions & RenderArgs
+  Blocks: { default: [TabsState] }
 }> {
-  handle = usePrimitive(this, tabs, () => argsOf(this.args))
+  static List = TabsList
+  static Tab = TabsTab
+  static Indicator = TabsIndicator
+  static Panel = TabsPanel
+
+  handle = usePrimitive(this, tabs, () => argsOf(this.args, "render"))
   root = usePart(this, this.handle, "root")
 
+  get tag() {
+    return this.args.render ?? "div"
+  }
+
   <template>
-    <div {{part this.root}} ...attributes>
-      {{yield
-        (hash
-          List=(component TabsList handle=this.handle)
-          Tab=(component TabsTab handle=this.handle)
-          Indicator=(component TabsIndicator handle=this.handle)
-          Panel=(component TabsPanel handle=this.handle)
-          state=this.root.state
-        )
-      }}
-    </div>
+    {{#let (element this.tag) as |Tag|}}
+      <Tag {{part this.root}} ...attributes>
+        <Provide @data={{this.handle}} @key={{TabsContext}} @element={{false}}>
+          {{yield this.root.state}}
+        </Provide>
+      </Tag>
+    {{/let}}
   </template>
 }
 

@@ -255,19 +255,31 @@ function nextId() {
 
 /**
  * A component's args as a primitive's options or a part's props, read one by
- * one so each is tracked, without `omit`.
+ * one so each is tracked, without the `omit` keys.
  */
 function argsOf<Args extends object, Omitted extends keyof Args = never>(
   args: Args,
-  omit?: Omitted
+  ...omit: Omitted[]
 ) {
   const options = {} as Omit<Args, Omitted>
   for (const key of Object.keys(args) as (keyof Args)[]) {
-    if (key !== omit) {
+    if (!omit.includes(key as Omitted)) {
       ;(options as Args)[key] = args[key]
     }
   }
   return options
+}
+
+/**
+ * A key for `<Provide>` and `<Consume>` from `ember-primitives/dom-context`,
+ * like the one a root provides its handle under. Its return type tells
+ * `<Consume>` the type of what it finds.
+ */
+function contextKey<T>(name: string) {
+  const key: () => T = () => {
+    throw new Error(`${name} is a context key, not a function`)
+  }
+  return key
 }
 
 /**
@@ -295,6 +307,30 @@ function usePart<P extends Primitive, S extends SlotName<P>>(
   props = () => ({}) as PropsOf<P, S>
 ) {
   return new PartBinding(owner, handle, slot, props)
+}
+
+/**
+ * One part for a component that finds its handle in the page with
+ * `<Consume>`. The template calls `of` with that handle.
+ */
+function usePartOf<P extends Primitive, S extends SlotName<P>>(
+  owner: object,
+  slot: S,
+  props = () => ({}) as PropsOf<P, S>
+) {
+  let binding: PartBinding<P, S> | undefined
+  return {
+    of: (handle: PrimitiveHandle<P>) =>
+      (binding ??= new PartBinding(owner, handle, slot, props)),
+  }
+}
+
+/** The args every part and root with an element takes beside its props. */
+type RenderArgs = {
+  /**
+   * The tag to render instead of the default one, like `"a"` for a link.
+   */
+  render?: keyof HTMLElementTagNameMap
 }
 
 type PartModifierSignature = {
@@ -341,10 +377,13 @@ const part = setModifierManager(
 
 export {
   argsOf,
+  contextKey,
   nextId,
   part,
   PartBinding,
   PrimitiveHandle,
   usePart,
+  usePartOf,
   usePrimitive,
 }
+export type { RenderArgs }

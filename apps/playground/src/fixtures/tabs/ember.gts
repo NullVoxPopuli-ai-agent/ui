@@ -30,18 +30,17 @@ const Fixture = <template>
       @orientation={{orientation}}
       @controller={{controller}}
       @onValueChange={{onValueChange}}
-      as |t|
     >
-      <t.List class="tablist" aria-label={{tabsFixture.label}}>
+      <Tabs.List class="tablist" aria-label={{tabsFixture.label}}>
         {{#each tabsFixture.tabs key="value" as |tab|}}
-          <t.Tab class="tab" @value={{tab.value}} @disabled={{tab.disabled}}>
+          <Tabs.Tab class="tab" @value={{tab.value}} @disabled={{tab.disabled}}>
             {{tab.label}}
-          </t.Tab>
+          </Tabs.Tab>
         {{/each}}
-        <t.Indicator class="indicator" @followHover={{followHover}} />
-      </t.List>
+        <Tabs.Indicator class="indicator" @followHover={{followHover}} />
+      </Tabs.List>
       {{#each tabsFixture.tabs key="value" as |tab|}}
-        <t.Panel
+        <Tabs.Panel
           class="panel"
           @value={{tab.value}}
           @keepMounted={{keepMounted}}
@@ -50,7 +49,7 @@ const Fixture = <template>
           {{#if tab.field}}
             <label>{{tab.field}} <input type="password" /></label>
           {{/if}}
-        </t.Panel>
+        </Tabs.Panel>
       {{/each}}
     </Tabs>
     <button type="button">After</button>

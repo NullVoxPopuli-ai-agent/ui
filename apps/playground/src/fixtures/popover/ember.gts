@@ -56,12 +56,11 @@ const Fixture = <template>
       @onDismissAttempt={{onDismissAttempt}}
       @controller={{controller}}
       @container={{container}}
-      as |p|
     >
       {{#if last.triggerShown}}
-        <p.Trigger>{{popoverFixture.trigger}}</p.Trigger>
+        <Popover.Trigger>{{popoverFixture.trigger}}</Popover.Trigger>
       {{/if}}
-      <p.Content
+      <Popover.Content
         class="popup"
         @sideOffset={{8}}
         @side={{side}}
@@ -69,13 +68,13 @@ const Fixture = <template>
         @initialFocus={{initialFocus}}
         @inline={{inline}}
       >
-        <p.Arrow class="arrow" />
+        <Popover.Arrow class="arrow" />
         {{#if parts.title}}
-          <p.Title class="title">{{popoverFixture.title}}</p.Title>
+          <Popover.Title class="title">{{popoverFixture.title}}</Popover.Title>
         {{/if}}
-        <p.Description
+        <Popover.Description
           class="description"
-        >{{popoverFixture.description}}</p.Description>
+        >{{popoverFixture.description}}</Popover.Description>
         <label class="field">
           {{popoverFixture.field}}
           <input value={{popoverFixture.defaultValue}} />
@@ -85,7 +84,7 @@ const Fixture = <template>
             type="button"
             {{on "click" save}}
           >{{popoverFixture.action}}</button>
-          <p.Close>{{popoverFixture.close}}</p.Close>
+          <Popover.Close>{{popoverFixture.close}}</Popover.Close>
           {{#if parts.removable}}
             <button type="button" {{on "click" removeTrigger}}>
               {{popoverFixture.remove}}
@@ -93,17 +92,17 @@ const Fixture = <template>
           {{/if}}
         </div>
         {{#if parts.nested}}
-          <Popover as |n|>
-            <n.Trigger>{{popoverFixture.nested.trigger}}</n.Trigger>
-            <n.Content class="popup">
-              <n.Title class="title">{{popoverFixture.nested.title}}</n.Title>
+          <Popover>
+            <Popover.Trigger>{{popoverFixture.nested.trigger}}</Popover.Trigger>
+            <Popover.Content class="popup">
+              <Popover.Title class="title">{{popoverFixture.nested.title}}</Popover.Title>
               <button type="button" {{on "click" archive}}>
                 {{popoverFixture.nested.action}}
               </button>
-            </n.Content>
+            </Popover.Content>
           </Popover>
         {{/if}}
-      </p.Content>
+      </Popover.Content>
     </Popover>
     <button type="button">After</button>
     <output role="status" aria-label="Last action">{{last.action}}</output>
